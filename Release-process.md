@@ -3,6 +3,7 @@ Procedure for release
 - [ ] update canary version on evitadb.io
 - [ ] run documentation tests locally and review them
 - [ ] all test pass
+- [ ] run `io.evitadb.api.EvitaBackwardCompatibilityTest`
 - [ ] upgrade evitaDB client + server in internal e-commerce suite
 - [ ] run internal e-commerce suite tests
 - [ ] run internal e-commerce application, full reindex and review FE is working correctly
