@@ -1,5 +1,6 @@
 Procedure for release
 
+- [ ] check new dependencies: `mvn versions:display-dependency-updates`
 - [ ] update canary version on evitadb.io
 - [ ] run documentation tests locally and review them
 - [ ] all test pass
