@@ -16,5 +16,6 @@ Procedure for release
   - Twitter channel
   - Company channel
 - [ ] update version to next snapshot in `dev`
+- [ ] update supported versions in `SECURITY.md`
 - [ ] update latest released version in markdown files
 - [ ] install new version to internal e-commerce test server
