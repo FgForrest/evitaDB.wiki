@@ -6,6 +6,7 @@ Procedure for release
 - [ ] all test pass
 - [ ] copy previous evitaDB format to `evitadb.io` server and create new backward compatibility test
 - [ ] run `io.evitadb.api.EvitaBackwardCompatibilityTest`
+- [ ] run skill that verifies that all Kryo serialized classes have single SerialUUID version bump + BWC Serializer
 - [ ] upgrade evitaDB client + server in internal e-commerce suite
 - [ ] run internal e-commerce suite tests
 - [ ] run internal e-commerce application, full reindex and review FE is working correctly
