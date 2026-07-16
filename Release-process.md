@@ -5,6 +5,7 @@ Procedure for release
 - [ ] run documentation tests locally and review them
 - [ ] all test pass
 - [ ] copy previous evitaDB format to `evitadb.io` server and create new backward compatibility test
+- [ ] create new ZIP file with demo data set for downloading (examples use :latest released Docker image)
 - [ ] run `io.evitadb.api.EvitaBackwardCompatibilityTest`
 - [ ] run skill that verifies that all Kryo serialized classes have single SerialUUID version bump + BWC Serializer
 - [ ] upgrade evitaDB client + server in internal e-commerce suite
