@@ -1,23 +1,67 @@
-Procedure for release
+Checklist for cutting a new minor release (`YYYY.N.0`) from `dev`. A patch release of an existing line only needs a
+PR into its `release_YYYY-N` branch; CI does the rest. Skills mentioned below are project skills of Claude Code, run
+from the repository root.
 
-- [ ] check new dependencies: `mvn versions:display-dependency-updates`
-- [ ] update canary version on evitadb.io
-- [ ] run documentation tests locally and review them
-- [ ] all test pass
-- [ ] copy previous evitaDB format to `evitadb.io` server and create new backward compatibility test
-- [ ] create new ZIP file with demo data set for downloading (examples use :latest released Docker image)
-- [ ] run `io.evitadb.api.EvitaBackwardCompatibilityTest`
-- [ ] run skill that verifies that all Kryo serialized classes have single SerialUUID version bump + BWC Serializer
-- [ ] upgrade evitaDB client + server in internal e-commerce suite
-- [ ] run internal e-commerce suite tests
-- [ ] run internal e-commerce application, full reindex and review FE is working correctly
-- [ ] PR to `master` - release
-- [ ] review and publish release notes
-- [ ] write release info to:
-  - Discord channel
-  - Twitter channel
-  - Company channel
-- [ ] update version to next snapshot in `dev`
-- [ ] update supported versions in `SECURITY.md`
-- [ ] update latest released version in markdown files
-- [ ] install new version to internal e-commerce test server
+## 1. Before the release PR
+
+- [ ] **Milestone:** every open issue is fixed or moved to the next milestone. Set a realistic due date.
+- [ ] **Sync `master` into `dev`.** Hotfixes of the previous line reach `master` through their `release_*` PRs. If
+  `git rev-list --count origin/dev..origin/master` is not zero, check that every master-only commit is in `dev` (most
+  are cherry-picks: `git cherry -v origin/dev origin/master`, then match the subjects in `git log origin/dev`), and
+  merge `master` into `dev` before the release PR. Otherwise the release PR does not merge cleanly.
+- [ ] **Dependencies:** consolidate open Dependabot PRs (`/consolidate-version-bumps`) and review open Dependabot
+  alerts. `mvn versions:display-dependency-updates` is informational.
+- [ ] **PGP signatures of dependencies:** `./tools/verify-pgp-keys.sh --check`. `/release-pr` and CI Master run it
+  too, and a failure there stops the release.
+- [ ] **Kryo persistence compatibility:** the `kryo-bwc-audit` skill, against the previous `release_*` branch.
+- [ ] **Data compatibility:** the dataset of the previous release is in `https://evitadb.io/download/test/` and listed
+  in `EvitaBackwardCompatibilityTest`. Run
+  `mvn -pl evita_test/evita_long_running_tests test -P longRunning -Dtest=EvitaBackwardCompatibilityTest`.
+- [ ] **API compatibility:** the `gql-breaking-changes` and `openapi-breaking-changes` skills compare the local schemas
+  with the demo server. Every break they find must belong to an issue labelled `breaking change`.
+- [ ] **Breaking changes:** `./tools/list-issues.sh <milestone> <previous version>` warns about every
+  `breaking change` without an upgrade note. Each one gets a `> [!IMPORTANT]` upgrade note **in the issue body** (the
+  tooling does not read comments), or loses the label. Judge by whether something that worked stops working; a
+  wrong result turned into a clear error, or a rare edge case, does not need the label.
+- [ ] **Tests:** CI Dev is green on the release commit. The weekly `Documentation tests` and
+  `All tests including long-running` runs are green or their failures are understood. Both can be started with
+  `workflow_dispatch`, but they run the tests only when `dev` got commits in the last 7 days.
+- [ ] **Docker image:** a manual smoke test of the canary image (`evitadb/evitadb:canary`), including
+  `java -version` inside it (the base image floats on the latest JDK of its line; known JDK vulnerabilities need a
+  fixed build).
+- [ ] **evitadb.io:** update the canary version.
+- [ ] **Internal e-commerce suite:** upgrade the evitaDB client and server, run the suite's tests, run the application
+  with a full reindex and check that the front end works.
+
+## 2. Release
+
+- [ ] The main checkout is on `dev`, clean (`git status --porcelain` prints nothing) and pushed.
+- [ ] Run `/release-pr` (type it yourself; the skill cannot be started by the model). It checks the PGP keys, reports
+  dependency updates, offers the BWC test and the Kryo audit, and opens the PR `dev` → `master` titled
+  `Release YYYY.N` with release notes from the milestone and the commits.
+- [ ] Merge the PR. From here CI works on its own:
+  - **CI Master** checks compilation, PGP keys and duplicate classes, then the release bot (a GitHub App) creates or
+    fast-forwards `release_YYYY-N`.
+  - **CI Release** computes the version from the existing tags, deploys to Maven Central, creates a draft GitHub
+    release whose notes Claude enriches (`release-notes` skill), and dispatches **DockerHub-deploy**.
+- [ ] Watch the CI Release and DockerHub-deploy runs. The artifact download in DockerHub-deploy is a known weak spot.
+- [ ] Review the draft release notes once the enrichment step has finished. When the release needs upgrade advice
+  for everyone (for example a recommended full reindex), put it in a `> [!IMPORTANT]` block at the very top, above
+  `## What's Changed`. A re-run of CI Release rewrites the draft body, so add the block right before publishing.
+- [ ] Publish the draft. Publishing creates the tag and posts the notes to Mattermost (`notify-release.yml`).
+- [ ] Announce the release on Discord and Twitter.
+
+## 3. After the release
+
+- [ ] Check on Maven Central that every published module is there in the new version, `evita_bom` included. The
+  pipeline only verifies that the upload started.
+- [ ] Bump `dev` to the next snapshot (`chore: bump project version to YYYY.N+1-SNAPSHOT`).
+- [ ] `SECURITY.md`: list the new line as supported.
+- [ ] Documentation: set the released version in the dependency snippets (`use/connectors/java.md`,
+  `get-started/run-evitadb.md`, `get-started/query-our-dataset.md`, `use/api/write-tests.md` under
+  `documentation/user/en/`).
+- [ ] Demo dataset: create the new ZIP for download (the examples use the `:latest` Docker image).
+- [ ] Backward compatibility: upload `evita-demo-dataset_YYYY.N.zip` to `https://evitadb.io/download/test/` and add
+  the version to `EvitaBackwardCompatibilityTest`.
+- [ ] Install the new version on the internal e-commerce test server.
+- [ ] Close the milestone.
