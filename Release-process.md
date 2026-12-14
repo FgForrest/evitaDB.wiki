@@ -44,9 +44,10 @@ from the repository root.
     fast-forwards `release_YYYY-N`.
   - **CI Release** computes the version from the existing tags, deploys to Maven Central, creates a draft GitHub
     release whose notes Claude enriches (`release-notes` skill), and dispatches **DockerHub-deploy**.
-- [ ] **Check that CI Release started.** When the bot creates a new `release_YYYY-N` at a commit that is already on
-  `master`, the push brings no new commits, matches none of the trigger's `paths` and starts nothing (#2296). If no
-  CI Release run follows CI Master, start it with `gh workflow run ci-release.yml --ref release_YYYY-N`.
+- [ ] **Check that CI Release started.** In 2026.3 the push that created `release_2026-3` started no CI Release run
+  (#2296; the cause is inferred, most likely the `paths` filter of `ci-release.yml`). If no CI Release run follows
+  CI Master, check that no other run, tag or draft exists for the version, then start it once with
+  `gh workflow run ci-release.yml --ref release_YYYY-N`.
 - [ ] Watch the CI Release and DockerHub-deploy runs. The artifact download in DockerHub-deploy is a known weak spot.
 - [ ] Review the draft release notes once the enrichment step has finished. When the release needs upgrade advice
   for everyone (for example a recommended full reindex), put it in a `> [!IMPORTANT]` block at the very top, above
