@@ -47,7 +47,8 @@ from the repository root.
 - [ ] **Check that CI Release started.** In 2026.3 the push that created `release_2026-3` started no CI Release run
   (#2296; the cause is inferred, most likely the `paths` filter of `ci-release.yml`). If no CI Release run follows
   CI Master, check that no other run, tag or draft exists for the version, then start it once with
-  `gh workflow run ci-release.yml --ref release_YYYY-N`.
+  `gh workflow run ci-release.yml --ref release_YYYY-N -f sha=<commit the branch must point at>`. Never re-run the
+  dispatch job of CI Master instead; the ADR `2026-12-14-dispatch-ci-release-for-a-new-release-branch` lists the checks.
 - [ ] Watch the CI Release and DockerHub-deploy runs. The artifact download in DockerHub-deploy is a known weak spot.
 - [ ] Review the draft release notes once the enrichment step has finished. When the release needs upgrade advice
   for everyone (for example a recommended full reindex), put it in a `> [!IMPORTANT]` block at the very top, above
